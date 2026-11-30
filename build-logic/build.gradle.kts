@@ -3,23 +3,19 @@ plugins {
 }
 
 repositories {
-    maven {
-        name = "EngineHub"
-        url = uri("https://repo.enginehub.org/libs-release/")
-    }
-    mavenCentral()
     gradlePluginPortal()
+    maven {
+        name = "EngineHub Repository"
+        url = uri("https://maven.enginehub.org/repo/")
+    }
 }
 
 dependencies {
     implementation(gradleApi())
-    implementation(libs.crankcase.java)
-    implementation(libs.crankcase.javaLibrary)
-    implementation(libs.crankcase.common)
-    implementation(libs.crankcase.licensing)
-    implementation(libs.crankcase.git)
-    implementation(libs.crankcase.publishing)
+    implementation(libs.licenser)
+    implementation(libs.grgit)
     implementation(libs.shadow)
+    implementation(libs.jfrog.buildinfo)
     implementation(libs.gson)
 
     constraints {

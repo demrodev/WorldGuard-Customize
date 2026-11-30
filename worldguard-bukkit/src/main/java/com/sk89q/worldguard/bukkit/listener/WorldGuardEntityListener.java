@@ -19,8 +19,6 @@
 
 package com.sk89q.worldguard.bukkit.listener;
 
-import com.destroystokyo.paper.event.entity.EntityZapEvent;
-import com.destroystokyo.paper.event.entity.PreCreatureSpawnEvent;
 import com.sk89q.worldedit.bukkit.BukkitAdapter;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldguard.LocalPlayer;
@@ -41,7 +39,7 @@ import com.sk89q.worldguard.protection.flags.StateFlag.State;
 import com.sk89q.worldguard.protection.managers.RegionManager;
 import com.sk89q.worldguard.protection.regions.ProtectedCuboidRegion;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
-import io.papermc.lib.PaperLib;
+import com.sk89q.worldguard.util.Messages;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -62,7 +60,6 @@ import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
-import org.bukkit.entity.SulfurCube;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.Tameable;
 import org.bukkit.entity.WindCharge;
@@ -70,10 +67,8 @@ import org.bukkit.entity.Wither;
 import org.bukkit.entity.WitherSkull;
 import org.bukkit.entity.Wolf;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
-import org.bukkit.event.Cancellable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent.SpawnReason;
 import org.bukkit.event.entity.CreeperPowerEvent;
@@ -96,7 +91,6 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.vehicle.VehicleEnterEvent;
 import org.bukkit.event.world.PortalCreateEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.plugin.PluginManager;
 import org.bukkit.projectiles.ProjectileSource;
 
 import java.util.Set;
@@ -113,18 +107,6 @@ public class WorldGuardEntityListener extends AbstractListener {
      */
     public WorldGuardEntityListener(WorldGuardPlugin plugin) {
         super(plugin);
-    }
-
-    @Override
-    public void registerEvents() {
-        super.registerEvents();
-
-        PluginManager pm = getPlugin().getServer().getPluginManager();
-        if (PaperLib.isPaper()) {
-            pm.registerEvents(new PaperListener(), getPlugin());
-        } else {
-            pm.registerEvents(new SpigotListener(), getPlugin());
-        }
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -489,7 +471,7 @@ public class WorldGuardEntityListener extends AbstractListener {
                 event.blockList().clear();
                 return;
             }
-        } else if (ent instanceof TNTPrimed || ent instanceof ExplosiveMinecart || ent instanceof SulfurCube) {
+        } else if (ent instanceof TNTPrimed || ent instanceof ExplosiveMinecart) {
             if (wcfg.blockTNTExplosions) {
                 event.setCancelled(true);
                 return;
@@ -616,12 +598,8 @@ public class WorldGuardEntityListener extends AbstractListener {
                 event.setCancelled(true);
                 return;
             }
-            if (ent instanceof Creeper creeper && creeper.getTarget() instanceof Player player) {
-                Cause.trackParentCause(creeper, player);
-            }
         } else if (event.getEntityType() == EntityType.TNT
-                || event.getEntityType() == EntityType.TNT_MINECART
-                || event.getEntityType() == EntityType.SULFUR_CUBE) {
+                || event.getEntityType() == EntityType.TNT_MINECART) {
             if (wcfg.blockTNTExplosions) {
                 event.setCancelled(true);
                 return;
@@ -661,11 +639,8 @@ public class WorldGuardEntityListener extends AbstractListener {
             return;
         }
 
-        handleCreatureSpawn(event, event.getLocation(), event.getEntityType(), event.getSpawnReason(), cfg, wcfg);
-    }
+        EntityType entityType = event.getEntityType();
 
-    private static void handleCreatureSpawn(Cancellable event, Location location, EntityType entityType, SpawnReason spawnReason,
-                                            ConfigurationManager cfg, WorldConfiguration wcfg) {
         com.sk89q.worldedit.world.entity.EntityType weEntityType = BukkitAdapter.adapt(entityType);
 
         if (weEntityType != null && wcfg.blockCreatureSpawn.contains(weEntityType)) {
@@ -673,9 +648,11 @@ public class WorldGuardEntityListener extends AbstractListener {
             return;
         }
 
+        Location eventLoc = event.getLocation();
+
         if (wcfg.useRegions && cfg.useRegionsCreatureSpawnEvent) {
             ApplicableRegionSet set =
-                    WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery().getApplicableRegions(BukkitAdapter.adapt(location));
+                    WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery().getApplicableRegions(BukkitAdapter.adapt(eventLoc));
 
             if (!set.testState(null, Flags.MOB_SPAWNING)) {
                 event.setCancelled(true);
@@ -690,8 +667,8 @@ public class WorldGuardEntityListener extends AbstractListener {
         }
 
         if (wcfg.blockGroundSlimes && entityType == EntityType.SLIME
-                && location.getY() >= 60
-                && spawnReason == SpawnReason.NATURAL) {
+                && eventLoc.getY() >= 60
+                && event.getSpawnReason() == SpawnReason.NATURAL) {
             event.setCancelled(true);
             return;
         }
@@ -740,7 +717,9 @@ public class WorldGuardEntityListener extends AbstractListener {
                     // NB there is no way to cancel the teleport without PTA (since PlayerPortal doesn't have block info)
                     // removing PTA was a mistake
                     String message = regions.queryValue(localPlayer, Flags.DENY_MESSAGE);
-                    RegionProtectionListener.formatAndSendDenyMessage("create portals", localPlayer, message);
+                    RegionProtectionListener.formatAndSendDenyMessage(
+                        Messages.getRaw("protection.what.create-portals"), localPlayer,
+                        message);
                 }
                 event.setCancelled(true);
             }
@@ -765,7 +744,9 @@ public class WorldGuardEntityListener extends AbstractListener {
         }
     }
 
-    private static void handlePigZap(Entity entity, Cancellable event) {
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPigZap(PigZapEvent event) {
+        final Entity entity = event.getEntity();
         WorldConfiguration wcfg = getWorldConfig(entity.getWorld());
 
         if (wcfg.disablePigZap) {
@@ -811,8 +792,8 @@ public class WorldGuardEntityListener extends AbstractListener {
     public void onFoodChange(FoodLevelChangeEvent event) {
         if (event.getItem() != null) return;
         HumanEntity ent = event.getEntity();
+        if (Entities.isNPC(ent)) return;
         if (!(ent instanceof Player bukkitPlayer)) return;
-        if (Entities.isNPC(bukkitPlayer)) return;
         if (event.getFoodLevel() > ent.getFoodLevel()) return;
 
         LocalPlayer player = WorldGuardPlugin.inst().wrapPlayer(bukkitPlayer);
@@ -903,69 +884,6 @@ public class WorldGuardEntityListener extends AbstractListener {
             return true;
         }
         return false;
-    }
-
-    private static class PaperListener implements Listener {
-        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-        public void onEntityZap(EntityZapEvent event) {
-            if (event.getEntityType() == EntityType.PIG) {
-                handlePigZap(event.getEntity(), event);
-            }
-        }
-
-        /**
-         * Applies the natural spawn checks from {@link WorldGuardEntityListener#onCreatureSpawn} before the
-         * server constructs the entity. The CreatureSpawnEvent checks fire at the very
-         * end of the spawn pipeline, after the position was picked, the placement
-         * checks ran and the mob was constructed and finalized, so a region that denies
-         * mob spawning pays for a mob to be built and thrown away on every attempt.
-         * Cancelling here skips the placement checks, the construction and
-         * finalizeSpawn for a spawn that was going to be refused anyway.
-         *
-         * Cancelling does not end the chunk's remaining attempts. Only
-         * setShouldAbortSpawn(true) makes the spawner return early; a plain cancel
-         * falls through to the next candidate position exactly like a failed
-         * placement check.
-         *
-         * Note that Paper fires this event for every candidate position, before the
-         * light, block and collision checks, so the region query below runs
-         * considerably more often than the CreatureSpawnEvent one did. On Paper with
-         * per-player-mob-spawns enabled, which is the default, every cancelled pre
-         * spawn is also charged to a per player mob backoff counter that is added to
-         * the mob cap of every player within tick view distance and bleeds off one per
-         * spawn cycle, so a large denied region can suppress spawning in neighbouring
-         * chunks that allow mobs.
-         *
-         * Only NATURAL spawns are handled here; every other spawn reason keeps going
-         * through the CreatureSpawnEvent checks unchanged.
-         */
-        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-        public void onPreCreatureSpawn(PreCreatureSpawnEvent event) {
-            if (event.getReason() != SpawnReason.NATURAL) {
-                return;
-            }
-
-            ConfigurationManager cfg = getConfig();
-
-            if (!cfg.useRegionsPreCreatureSpawnEvent) {
-                return;
-            }
-
-            if (cfg.activityHaltToggle) {
-                event.setCancelled(true);
-                return;
-            }
-
-            Location spawnLoc = event.getSpawnLocation();
-            handleCreatureSpawn(event, spawnLoc, event.getType(), event.getReason(), cfg, getWorldConfig(spawnLoc.getWorld()));
-        }
-    }
-
-    private static class SpigotListener implements Listener {
-        @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-        public void onPigZap(PigZapEvent event) {
-            handlePigZap(event.getEntity(), event);
-        }
     }
 
 }

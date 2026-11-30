@@ -15,5 +15,6 @@ dependency-reduced-pom.xml
 .gradle/
 **/build/
 out/
+dist/
 
 scripts/

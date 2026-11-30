@@ -21,6 +21,8 @@ package com.sk89q.worldguard.session;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
+import com.google.common.cache.LoadingCache;
 import com.sk89q.worldedit.world.World;
 import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.WorldGuard;
@@ -41,11 +43,12 @@ import com.sk89q.worldguard.session.handler.WaterBreathing;
 import com.sk89q.worldguard.session.handler.WeatherLockFlag;
 
 import javax.annotation.Nullable;
-import java.time.Duration;
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiPredicate;
 import java.util.logging.Level;
 
@@ -56,19 +59,21 @@ public abstract class AbstractSessionManager implements SessionManager {
     public static final int RUN_DELAY = 20;
     public static final long SESSION_LIFETIME = 10;
 
-    private static final BiPredicate<World, LocalPlayer> BYPASS_PERMISSION_TEST = (world, player) -> player.hasPermission("worldguard.region.bypass." + world.getName());
+    private static final BiPredicate<World, LocalPlayer> BYPASS_PERMISSION_TEST = (world, player) -> {
+        return player.hasPermission("worldguard.region.bypass." + world.getName());
+    };
 
-    private final Cache<BypassCacheKey, Boolean> bypassCache = CacheBuilder.newBuilder()
+    private final LoadingCache<WorldPlayerTuple, Boolean> bypassCache = CacheBuilder.newBuilder()
             .maximumSize(1000)
-            .expireAfterWrite(Duration.ofSeconds(2))
-            .build();
+            .expireAfterWrite(2, TimeUnit.SECONDS)
+            .build(CacheLoader.from(tuple -> BYPASS_PERMISSION_TEST.test(tuple.getWorld(), tuple.getPlayer())));
 
-    private final Cache<UUID, Session> sessions = CacheBuilder.newBuilder()
-            .expireAfterAccess(Duration.ofMinutes(SESSION_LIFETIME))
+    private final Cache<CacheKey, Session> sessions = CacheBuilder.newBuilder()
+            .expireAfterAccess(SESSION_LIFETIME, TimeUnit.MINUTES)
             .build();
 
     private boolean hasCustom = false;
-    private final List<Handler.Factory<? extends Handler>> handlers = new LinkedList<>();
+    private List<Handler.Factory<? extends Handler>> handlers = new LinkedList<>();
 
     private static final List<Handler.Factory<? extends Handler>> defaultHandlers = new LinkedList<>();
 
@@ -141,20 +146,13 @@ public abstract class AbstractSessionManager implements SessionManager {
             return BYPASS_PERMISSION_TEST.test(world, player);
         }
 
-        var bypassCacheKey = new BypassCacheKey(world.getName(), player.getUniqueId());
-        Boolean bypass = bypassCache.getIfPresent(bypassCacheKey);
-        if (bypass == null) {
-            bypass = BYPASS_PERMISSION_TEST.test(world, player);
-            bypassCache.put(bypassCacheKey, bypass);
-        }
-
-        return bypass;
+        return bypassCache.getUnchecked(new WorldPlayerTuple(world, player));
     }
 
     @Override
     public void resetState(LocalPlayer player) {
         checkNotNull(player, "player");
-        @Nullable Session session = getIfPresentInternal(player);
+        @Nullable Session session = getIfPresentInternal(new CacheKey(player));
         if (session != null) {
             session.resetState(player);
         }
@@ -163,13 +161,13 @@ public abstract class AbstractSessionManager implements SessionManager {
     @Override
     @Nullable
     public Session getIfPresent(LocalPlayer player) {
-        return getIfPresentInternal(player);
+        return getIfPresentInternal(new CacheKey(player));
     }
 
-    private Session getIfPresentInternal(LocalPlayer player) {
-        @Nullable Session session = sessions.getIfPresent(player.getUniqueId());
+    private Session getIfPresentInternal(CacheKey cacheKey) {
+        @Nullable Session session = sessions.getIfPresent(cacheKey);
         if (session != null) {
-            session.ensureInitialized(player, this::initializeSession);
+            session.ensureInitialized(cacheKey.playerRef.get(), this::initializeSession);
             return session;
         }
         return null;
@@ -177,11 +175,7 @@ public abstract class AbstractSessionManager implements SessionManager {
 
     @Override
     public Session get(LocalPlayer player) {
-        Session session = sessions.getIfPresent(player.getUniqueId());
-        if (session == null) {
-            session = new Session(this);
-            sessions.put(player.getUniqueId(), session);
-        }
+        Session session = sessions.asMap().computeIfAbsent(new CacheKey(player), (k) -> new Session(this));
         session.ensureInitialized(player, this::initializeSession);
         return session;
     }
@@ -198,6 +192,27 @@ public abstract class AbstractSessionManager implements SessionManager {
         session.initialize(player);
     }
 
-    record BypassCacheKey(String worldName, UUID playerUUID) {
+    protected static final class CacheKey {
+        final WeakReference<LocalPlayer> playerRef;
+        final UUID uuid;
+
+        CacheKey(LocalPlayer player) {
+            playerRef = new WeakReference<>(player);
+            uuid = player.getUniqueId();
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            CacheKey cacheKey = (CacheKey) o;
+            return uuid.equals(cacheKey.uuid);
+
+        }
+
+        @Override
+        public int hashCode() {
+            return uuid.hashCode();
+        }
     }
 }

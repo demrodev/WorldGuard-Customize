@@ -2,5 +2,8 @@ name: WorldGuard
 main: com.sk89q.worldguard.bukkit.WorldGuardPlugin
 version: "${internalVersion}"
 depend: [WorldEdit]
-api-version: "26.3"
+api-version: "1.21.11"
 folia-supported: true
+description: "WorldGuard-Customize - fork of WorldGuard 7.0.17 with configurable messages."
+authors: [WorldGuard team, WorldGuard-Customize contributors]
+website: "https://github.com/EngineHub/WorldGuard"

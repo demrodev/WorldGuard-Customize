@@ -194,65 +194,63 @@ public class YamlRegionFile implements RegionDatabase {
     public void saveAll(Set<ProtectedRegion> regions) throws StorageException {
         checkNotNull(regions);
 
-        synchronized (YamlRegionFile.class) {
-            File tempFile = new File(file.getParentFile(), file.getName() + ".tmp");
-            YAMLProcessor config = createYamlProcessor(tempFile);
+        File tempFile = new File(file.getParentFile(), file.getName() + ".tmp");
+        YAMLProcessor config = createYamlProcessor(tempFile);
 
-            config.clear();
+        config.clear();
 
-            YAMLNode regionsNode = config.addNode("regions");
-            Map<String, Object> map = regionsNode.getMap();
+        YAMLNode regionsNode = config.addNode("regions");
+        Map<String, Object> map = regionsNode.getMap();
 
-            for (ProtectedRegion region : regions) {
-                Map<String, Object> nodeMap = new HashMap<>();
-                map.put(region.getId(), nodeMap);
-                YAMLNode node = new YAMLNode(nodeMap, false);
+        for (ProtectedRegion region : regions) {
+            Map<String, Object> nodeMap = new HashMap<>();
+            map.put(region.getId(), nodeMap);
+            YAMLNode node = new YAMLNode(nodeMap, false);
 
-                if (region instanceof ProtectedCuboidRegion) {
-                    ProtectedCuboidRegion cuboid = (ProtectedCuboidRegion) region;
-                    node.setProperty("type", "cuboid");
-                    node.setProperty("min", cuboid.getMinimumPoint());
-                    node.setProperty("max", cuboid.getMaximumPoint());
-                } else if (region instanceof ProtectedPolygonalRegion) {
-                    ProtectedPolygonalRegion poly = (ProtectedPolygonalRegion) region;
-                    node.setProperty("type", "poly2d");
-                    node.setProperty("min-y", poly.getMinimumPoint().y());
-                    node.setProperty("max-y", poly.getMaximumPoint().y());
+            if (region instanceof ProtectedCuboidRegion) {
+                ProtectedCuboidRegion cuboid = (ProtectedCuboidRegion) region;
+                node.setProperty("type", "cuboid");
+                node.setProperty("min", cuboid.getMinimumPoint());
+                node.setProperty("max", cuboid.getMaximumPoint());
+            } else if (region instanceof ProtectedPolygonalRegion) {
+                ProtectedPolygonalRegion poly = (ProtectedPolygonalRegion) region;
+                node.setProperty("type", "poly2d");
+                node.setProperty("min-y", poly.getMinimumPoint().y());
+                node.setProperty("max-y", poly.getMaximumPoint().y());
 
-                    List<Map<String, Object>> points = new ArrayList<>();
-                    for (BlockVector2 point : poly.getPoints()) {
-                        Map<String, Object> data = new HashMap<>();
-                        data.put("x", point.x());
-                        data.put("z", point.z());
-                        points.add(data);
-                    }
-
-                    node.setProperty("points", points);
-                } else if (region instanceof GlobalProtectedRegion) {
-                    node.setProperty("type", "global");
-                } else {
-                    node.setProperty("type", region.getClass().getCanonicalName());
+                List<Map<String, Object>> points = new ArrayList<>();
+                for (BlockVector2 point : poly.getPoints()) {
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("x", point.x());
+                    data.put("z", point.z());
+                    points.add(data);
                 }
 
-                node.setProperty("priority", region.getPriority());
-                node.setProperty("flags", getFlagData(region));
-                node.setProperty("owners", getDomainData(region.getOwners()));
-                node.setProperty("members", getDomainData(region.getMembers()));
-
-                ProtectedRegion parent = region.getParent();
-                if (parent != null) {
-                    node.setProperty("parent", parent.getId());
-                }
+                node.setProperty("points", points);
+            } else if (region instanceof GlobalProtectedRegion) {
+                node.setProperty("type", "global");
+            } else {
+                node.setProperty("type", region.getClass().getCanonicalName());
             }
 
-            config.setHeader(FILE_HEADER);
-            config.save();
+            node.setProperty("priority", region.getPriority());
+            node.setProperty("flags", getFlagData(region));
+            node.setProperty("owners", getDomainData(region.getOwners()));
+            node.setProperty("members", getDomainData(region.getMembers()));
 
-            //noinspection ResultOfMethodCallIgnored
-            file.delete();
-            if (!tempFile.renameTo(file)) {
-                throw new StorageException("Failed to rename temporary regions file to " + file.getAbsolutePath());
+            ProtectedRegion parent = region.getParent();
+            if (parent != null) {
+                node.setProperty("parent", parent.getId());
             }
+        }
+
+        config.setHeader(FILE_HEADER);
+        config.save();
+
+        //noinspection ResultOfMethodCallIgnored
+        file.delete();
+        if (!tempFile.renameTo(file)) {
+            throw new StorageException("Failed to rename temporary regions file to " + file.getAbsolutePath());
         }
     }
 
@@ -333,7 +331,7 @@ public class YamlRegionFile implements RegionDatabase {
      */
     private YAMLProcessor createYamlProcessor(File file) {
         checkNotNull(file);
-        return new YAMLProcessor(file.toPath(), false, YAMLFormat.COMPACT);
+        return new YAMLProcessor(file, false, YAMLFormat.COMPACT);
     }
 
     /**

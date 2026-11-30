@@ -27,7 +27,7 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 
 import javax.annotation.Nullable;
-import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 
 public class AbstractEventDebounce<K> {
 
@@ -36,7 +36,7 @@ public class AbstractEventDebounce<K> {
     AbstractEventDebounce(int debounceTime) {
         cache = CacheBuilder.newBuilder()
                 .maximumSize(1000)
-                .expireAfterWrite(Duration.ofMillis(debounceTime))
+                .expireAfterWrite(debounceTime, TimeUnit.MILLISECONDS)
                 .concurrencyLevel(2)
                 .build(new CacheLoader<K, Entry>() {
                     @Override

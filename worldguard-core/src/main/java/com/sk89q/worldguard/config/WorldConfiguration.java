@@ -170,7 +170,6 @@ public abstract class WorldConfiguration {
     public boolean disableSoilMoistureChange;
     public boolean disableCoralBlockFade;
     public boolean disableCopperBlockFade;
-    public boolean disableLavaHarden;
     public Set<String> allowedSnowFallOver;
     public boolean regionInvinciblityRemovesMobs;
     public boolean regionCancelEmptyChatEvents;
@@ -212,13 +211,13 @@ public abstract class WorldConfiguration {
             }
             ItemType legacyItem = LegacyMapper.getInstance().getItemFromLegacy(id, data);
             if (legacyItem != null) {
-                return legacyItem.id();
+                return legacyItem.getId();
             }
         } catch (NumberFormatException ignored) {
         }
         final ItemType itemType = ItemTypes.get(legacy);
         if (itemType != null) {
-            return itemType.id();
+            return itemType.getId();
         }
 
         return null;
@@ -242,13 +241,13 @@ public abstract class WorldConfiguration {
             }
             BlockState legacyBlock = LegacyMapper.getInstance().getBlockFromLegacy(id, data);
             if (legacyBlock != null) {
-                return legacyBlock.getBlockType().id();
+                return legacyBlock.getBlockType().getId();
             }
         } catch (NumberFormatException ignored) {
         }
         final BlockType blockType = BlockTypes.get(legacy);
         if (blockType != null) {
-            return blockType.id();
+            return blockType.getId();
         }
 
         return null;

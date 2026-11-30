@@ -27,6 +27,7 @@ import com.sk89q.worldguard.protection.flags.Flag;
 import com.sk89q.worldguard.protection.flags.MapFlag;
 import com.sk89q.worldguard.protection.flags.StateFlag.State;
 import com.sk89q.worldguard.protection.regions.ProtectedRegion;
+import com.sk89q.worldguard.util.Messages;
 
 import javax.annotation.Nullable;
 import java.util.Collection;
@@ -43,10 +44,6 @@ public class FailedLoadRegionSet extends AbstractRegionSet {
 
     private static final FailedLoadRegionSet INSTANCE = new FailedLoadRegionSet();
 
-    private final String denyMessage = "Region data for WorldGuard failed to load for this world, so " +
-            "everything has been protected as a precaution. Please inform a server administrator.";
-    private final Collection<String> denyMessageCollection = ImmutableList.of(denyMessage);
-
     private FailedLoadRegionSet() {
     }
 
@@ -62,7 +59,7 @@ public class FailedLoadRegionSet extends AbstractRegionSet {
         if (flag == Flags.BUILD) {
             return (V) State.DENY;
         } else if (flag == Flags.DENY_MESSAGE) {
-            return (V) denyMessage;
+            return (V) Messages.get("protection.failed-load");
         }
         return flag.getDefault();
     }
@@ -86,7 +83,8 @@ public class FailedLoadRegionSet extends AbstractRegionSet {
         if (flag == Flags.BUILD) {
             return (Collection<V>) ImmutableList.of(State.DENY);
         } else if (flag == Flags.DENY_MESSAGE) {
-            return (Collection<V>) denyMessageCollection;
+            return (Collection<V>) ImmutableList.of(
+                Messages.get("protection.failed-load"));
         }
         V fallback = flag.getDefault();
         return fallback != null ? ImmutableList.of(fallback) : (Collection<V>) ImmutableList.of();

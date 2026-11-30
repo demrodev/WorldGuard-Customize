@@ -41,14 +41,14 @@ public interface SessionManager {
     boolean hasBypass(LocalPlayer player, World world);
 
     /**
-     * Restore handler-managed state, re-initialize handlers, and clear
-     * "last position," "last state," etc. information for all players.
+     * Re-initialize handlers and clear "last position," "last state," etc.
+     * information for all players.
      */
     void resetAllStates();
 
     /**
-     * Restore handler-managed state, re-initialize handlers, and clear
-     * "last position," "last state," etc. information.
+     * Re-initialize handlers and clear "last position," "last state," etc.
+     * information.
      *
      * @param player The player
      */

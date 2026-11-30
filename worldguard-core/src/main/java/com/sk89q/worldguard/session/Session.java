@@ -22,8 +22,6 @@ package com.sk89q.worldguard.session;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.sk89q.worldedit.util.Location;
-import com.sk89q.worldedit.util.formatting.text.TextComponent;
-import com.sk89q.worldedit.util.formatting.text.format.TextColor;
 import com.sk89q.worldguard.LocalPlayer;
 import com.sk89q.worldguard.WorldGuard;
 import com.sk89q.worldguard.config.ConfigurationManager;
@@ -33,6 +31,7 @@ import com.sk89q.worldguard.protection.regions.ProtectedRegion;
 import com.sk89q.worldguard.protection.regions.RegionQuery;
 import com.sk89q.worldguard.session.handler.Handler;
 import com.sk89q.worldguard.util.Locations;
+import com.sk89q.worldguard.util.Messages;
 
 import javax.annotation.Nullable;
 import java.util.HashMap;
@@ -111,9 +110,9 @@ public class Session {
         ConfigurationManager cfg = WorldGuard.getInstance().getPlatform().getGlobalStateManager();
         disableBypass = cfg.disableDefaultBypass;
         if (cfg.announceBypassStatus && player.hasPermission("worldguard.region.toggle-bypass")) {
-            player.printInfo(TextComponent.of(
-                    "You are " + (disableBypass ? "not " : "") + "bypassing region protection. " +
-                    "You can toggle this with /rg bypass", TextColor.DARK_PURPLE));
+            player.printRaw(Messages.get(disableBypass
+                    ? "protection.bypass.disabled-on-join"
+                    : "protection.bypass.enabled-on-join"));
         }
 
 
@@ -143,9 +142,6 @@ public class Session {
         for (Handler handler : handlers.values()) {
             handler.uninitialize(player, location, set);
         }
-
-        lastValid = null;
-        lastRegionSet = null;
     }
 
     /**
@@ -164,12 +160,11 @@ public class Session {
     }
 
     /**
-     * Restore handler-managed state and then re-initialize the session.
+     * Re-initialize the session.
      *
      * @param player The player
      */
     public void resetState(LocalPlayer player) {
-        uninitialize(player);
         initialize(player);
         needRefresh.set(true);
     }
@@ -227,12 +222,6 @@ public class Session {
      */
     @Nullable
     public Location testMoveTo(LocalPlayer player, Location to, MoveType moveType, boolean forced) {
-        if (lastValid == null) {
-            // If lastValid is null, the session has not yet been initialized. This shouldn't happen, but theoretically
-            // can due to Bukkit event orderings.
-            return null;
-        }
-
         RegionQuery query = WorldGuard.getInstance().getPlatform().getRegionContainer().createQuery();
 
         if (!forced && needRefresh.getAndSet(false)) {

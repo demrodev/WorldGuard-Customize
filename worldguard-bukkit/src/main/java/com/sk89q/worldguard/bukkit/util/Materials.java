@@ -80,15 +80,15 @@ public final class Materials {
         ENTITY_ITEMS.put(EntityType.EGG, Material.EGG);
         ENTITY_ITEMS.put(EntityType.ARMOR_STAND, Material.ARMOR_STAND);
         ENTITY_ITEMS.put(EntityType.END_CRYSTAL, Material.END_CRYSTAL);
-        ENTITY_ITEMS.put(EntityType.CUSHION, Material.WHITE_CUSHION);
 
-        // All boat items should have an entity equivalent, so we can use the tag to map them out.
-        Tag.ITEMS_BOATS.getValues().forEach(mat -> {
-            EntityType entityEquivalent = Registry.ENTITY_TYPE.get(mat.getKey());
-            if (entityEquivalent != null) {
-                ENTITY_ITEMS.put(entityEquivalent, mat);
-            }
-        });
+        for (String wood : new String[]{"OAK", "SPRUCE", "BIRCH", "JUNGLE", "ACACIA", "DARK_OAK", "MANGROVE", "CHERRY", "PALE_OAK"}) {
+            String regular = wood + "_BOAT";
+            String chest = wood + "_CHEST_BOAT";
+            ENTITY_ITEMS.put(EntityType.valueOf(regular), Material.getMaterial(regular));
+            ENTITY_ITEMS.put(EntityType.valueOf(chest), Material.getMaterial(chest));
+        }
+        ENTITY_ITEMS.put(EntityType.BAMBOO_RAFT, Material.BAMBOO_RAFT);
+        ENTITY_ITEMS.put(EntityType.BAMBOO_CHEST_RAFT, Material.BAMBOO_CHEST_RAFT);
 
         // preset some tags to a default value, override some of them:
         putMaterialTag(Tag.DOORS, MODIFIED_ON_RIGHT);
@@ -258,9 +258,55 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.BARRIER, 0);
         MATERIAL_FLAGS.put(Material.STRUCTURE_VOID, 0);
         // 1.12
-        putMaterialTag(Tag.CONCRETE, 0);
-        putMaterialTag(Tag.CONCRETE_POWDERS, 0);
-        putMaterialTag(Tag.GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.BLACK_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.BLUE_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.BROWN_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.CYAN_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.GRAY_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.GREEN_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_BLUE_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.YELLOW_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_GRAY_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.LIME_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.MAGENTA_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.ORANGE_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.PINK_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.PURPLE_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.RED_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.WHITE_CONCRETE, 0);
+        MATERIAL_FLAGS.put(Material.BLACK_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.BLUE_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.BROWN_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.CYAN_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.GRAY_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.GREEN_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_BLUE_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.YELLOW_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_GRAY_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.LIME_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.MAGENTA_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.ORANGE_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.PINK_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.PURPLE_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.RED_CONCRETE_POWDER, 0);
+        MATERIAL_FLAGS.put(Material.WHITE_CONCRETE_POWDER, 0);
+
+        MATERIAL_FLAGS.put(Material.WHITE_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.ORANGE_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.MAGENTA_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_BLUE_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.YELLOW_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.LIME_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.PINK_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.GRAY_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.LIGHT_GRAY_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.CYAN_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.PURPLE_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.BLUE_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.BROWN_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.GREEN_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.RED_GLAZED_TERRACOTTA, 0);
+        MATERIAL_FLAGS.put(Material.BLACK_GLAZED_TERRACOTTA, 0);
 
         // 1.13
         MATERIAL_FLAGS.put(Material.ANDESITE, 0);
@@ -489,7 +535,6 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.SUGAR, 0);
         MATERIAL_FLAGS.put(Material.COOKIE, 0);
         MATERIAL_FLAGS.put(Material.MAP, 0);
-        putMaterialTag(Tag.ITEMS_CLONABLE_MAPS, 0);
         MATERIAL_FLAGS.put(Material.SHEARS, 0);
         MATERIAL_FLAGS.put(Material.MELON_SLICE, 0);
         MATERIAL_FLAGS.put(Material.PUMPKIN_SEEDS, 0);
@@ -603,7 +648,6 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.TRIDENT, 0);
         MATERIAL_FLAGS.put(Material.TROPICAL_FISH, 0);
         MATERIAL_FLAGS.put(Material.TROPICAL_FISH_BUCKET, 0);
-        MATERIAL_FLAGS.put(Material.SULFUR_CUBE_BUCKET, 0);
 
         MATERIAL_FLAGS.put(Material.CREEPER_BANNER_PATTERN, 0);
         MATERIAL_FLAGS.put(Material.FLOWER_BANNER_PATTERN, 0);
@@ -682,6 +726,7 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.POLISHED_DEEPSLATE, 0);
         MATERIAL_FLAGS.put(Material.CALCITE, 0);
         MATERIAL_FLAGS.put(Material.TUFF, 0);
+        MATERIAL_FLAGS.put(Material.DRIPSTONE_BLOCK, 0);
         MATERIAL_FLAGS.put(Material.ROOTED_DIRT, 0);
 
         MATERIAL_FLAGS.put(Material.RAW_IRON_BLOCK, 0);
@@ -749,7 +794,6 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.MOSS_BLOCK, 0);
         MATERIAL_FLAGS.put(Material.HANGING_ROOTS, 0);
         MATERIAL_FLAGS.put(Material.POINTED_DRIPSTONE, 0);
-        MATERIAL_FLAGS.put(Material.DRIPSTONE_BLOCK, 0);
 
         // 1.19
         MATERIAL_FLAGS.put(Material.MUD, 0);
@@ -936,27 +980,6 @@ public final class Materials {
         MATERIAL_FLAGS.put(Material.NETHERITE_HORSE_ARMOR, 0);
         putMaterialTag(Tag.ITEMS_SPEARS, 0);
 
-        // 26.1
-        MATERIAL_FLAGS.put(Material.GOLDEN_DANDELION, 0);
-
-        // 26.2
-        MATERIAL_FLAGS.put(Material.CINNABAR, 0);
-        MATERIAL_FLAGS.put(Material.POLISHED_CINNABAR, 0);
-        MATERIAL_FLAGS.put(Material.CINNABAR_BRICKS, 0);
-        MATERIAL_FLAGS.put(Material.CHISELED_CINNABAR, 0);
-        MATERIAL_FLAGS.put(Material.POTENT_SULFUR, 0);
-        MATERIAL_FLAGS.put(Material.SULFUR, 0);
-        MATERIAL_FLAGS.put(Material.POLISHED_SULFUR, 0);
-        MATERIAL_FLAGS.put(Material.SULFUR_BRICKS, 0);
-        MATERIAL_FLAGS.put(Material.CHISELED_SULFUR, 0);
-        putMaterialTag(Tag.SPELEOTHEMS, 0);
-
-        // 26.3
-        MATERIAL_FLAGS.put(Material.RED_SHRUB, 0);
-        MATERIAL_FLAGS.put(Material.STRAW_BED, MODIFIED_ON_RIGHT);
-        MATERIAL_FLAGS.put(Material.SHELF_MUSHROOM, 0);
-        putMaterialTag(Tag.ITEMS_CUSHIONS, 0);
-
         Stream.concat(Stream.concat(
                 Tag.CORAL_BLOCKS.getValues().stream(),
                 Tag.CORALS.getValues().stream()),
@@ -1067,7 +1090,6 @@ public final class Materials {
         return switch (type) {
             case LAVA_BUCKET -> Material.LAVA;
             case WATER_BUCKET -> Material.WATER;
-            case POWDER_SNOW_BUCKET -> Material.POWDER_SNOW;
             default -> Material.WATER;
         };
     }
@@ -1182,16 +1204,6 @@ public final class Materials {
     }
 
     /**
-     * Test whether the given material is a Cushion.
-     *
-     * @param material the material
-     * @return true if a Cushion item
-     */
-    public static boolean isCushion(Material material) {
-        return Tag.ITEMS_CUSHIONS.isTagged(material);
-    }
-
-    /**
      * Test whether the given material is a Shulker Box.
      *
      * @param material the material
@@ -1302,7 +1314,6 @@ public final class Materials {
             case SQUID_SPAWN_EGG -> EntityType.SQUID;
             case STRAY_SPAWN_EGG -> EntityType.STRAY;
             case STRIDER_SPAWN_EGG -> EntityType.STRIDER;
-            case SULFUR_CUBE_SPAWN_EGG -> EntityType.SULFUR_CUBE;
             case TADPOLE_SPAWN_EGG -> EntityType.TADPOLE;
             case TRADER_LLAMA_SPAWN_EGG -> EntityType.TRADER_LLAMA;
             case TROPICAL_FISH_SPAWN_EGG -> EntityType.TROPICAL_FISH;
@@ -1327,7 +1338,7 @@ public final class Materials {
     }
 
     public static boolean isBed(Material material) {
-        return Tag.BEDS.isTagged(material) || material == Material.STRAW_BED;
+        return Tag.BEDS.isTagged(material);
     }
 
     public static boolean isAnvil(Material material) {
@@ -1603,20 +1614,5 @@ public final class Materials {
 
     public static boolean isSculkGrowth(Material mat) {
         return mat == Material.SCULK || mat == Material.SCULK_VEIN;
-    }
-
-    public static boolean isCauldron(Material mat) {
-        return switch (mat) {
-            case CAULDRON, LAVA_CAULDRON, POWDER_SNOW_CAULDRON, WATER_CAULDRON -> true;
-            default -> false;
-        };
-    }
-
-    // Other buckets containing mobs cannot be placed inside cauldrons
-    public static boolean isCauldronBucketType(Material mat) {
-        return switch (mat) {
-            case WATER_BUCKET, LAVA_BUCKET, POWDER_SNOW_BUCKET -> true;
-            default -> false;
-        };
     }
 }

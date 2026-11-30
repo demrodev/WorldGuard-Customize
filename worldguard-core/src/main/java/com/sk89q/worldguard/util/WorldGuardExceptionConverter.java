@@ -48,10 +48,10 @@ public class WorldGuardExceptionConverter extends ExceptionConverterHelper {
         final Matcher matcher = numberFormat.matcher(e.getMessage());
 
         if (matcher.matches()) {
-            throw newCommandException("Number expected; string \"" + matcher.group(1)
-                    + "\" given.", e);
+            throw newCommandException(
+                Messages.get("general.number-expected", "input", matcher.group(1)), e);
         } else {
-            throw newCommandException("Number expected; string given.", e);
+            throw newCommandException(Messages.get("general.number-expected-string"), e);
         }
     }
 
@@ -63,22 +63,23 @@ public class WorldGuardExceptionConverter extends ExceptionConverterHelper {
     @ExceptionMatch
     public void convert(StorageException e) throws CommandException {
         WorldGuard.logger.log(Level.WARNING, "Error loading/saving regions", e);
-        throw newCommandException("Region data could not be loaded/saved: " + e.getMessage(), e);
+        throw newCommandException(
+            Messages.get("general.region-data-error", "error", e.getMessage()), e);
     }
 
     @ExceptionMatch
     public void convert(RejectedExecutionException e) throws CommandException {
-        throw newCommandException("There are currently too many tasks queued to add yours. Use /wg running to list queued and running tasks.", e);
+        throw newCommandException(Messages.get("general.too-many-tasks"), e);
     }
 
     @ExceptionMatch
     public void convert(CancellationException e) throws CommandException {
-        throw newCommandException("Task was cancelled.", e);
+        throw newCommandException(Messages.get("general.task-cancelled"), e);
     }
 
     @ExceptionMatch
     public void convert(InterruptedException e) throws CommandException {
-        throw newCommandException("Task was interrupted.", e);
+        throw newCommandException(Messages.get("general.task-interrupted"), e);
     }
 
     @ExceptionMatch
@@ -93,6 +94,6 @@ public class WorldGuardExceptionConverter extends ExceptionConverterHelper {
 
     @ExceptionMatch
     public void convert(AuthorizationException e) throws CommandException {
-        throw newCommandException("You don't have permission to do that.", e);
+        throw newCommandException(Messages.get("general.no-permission"), e);
     }
 }
